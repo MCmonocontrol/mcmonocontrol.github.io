@@ -656,6 +656,16 @@ html.arrancando .bienvenida-contenido > * { animation-play-state: paused; }
    El iPhone, al volver a abrir una app del inicio, muestra primero una foto de cómo quedó: al salir se tapa
    todo con el fondo de la bienvenida (TAPA AL SALIR) y, si estuvo un rato afuera, al volver entra de nuevo
    la bienvenida, como al abrir el programa en la PC. */
+/* Visto en una grabación del iPhone de Matias (1.0.78): esperando a la app, quedaba más de 1 s la pantalla
+   oscura y vacía antes de que entrara la bienvenida ("se traba"). En el celular la entrada (la misma de la PC)
+   arranca apenas se dibuja la página; el teléfono la anima aparte mientras la app termina de cargar. Solo los
+   números de abajo esperan a estar calculados. Y abajo, en la zona de la rayita del iPhone, se veía una franja
+   de otro tono: el fondo de la bienvenida es liso abajo, igual al de la página, así no hay corte. */
+@media (max-width: 760px) {
+  html.arrancando .bienvenida-contenido > * { animation-play-state: running; }
+  html.arrancando .bienvenida-contenido > .bienvenida-kpis { animation-play-state: paused; }
+  .pantalla-bienvenida, #tapa-salida { background: radial-gradient(760px 500px at 50% 4%, rgba(91,140,255,.11), transparent 64%), var(--bg) !important; }
+}
 /* TAPA AL SALIR (solo celular): mismo fondo que la bienvenida */
 #tapa-salida {
   display: none; position: fixed; inset: 0; z-index: 5000; pointer-events: none;
@@ -2606,7 +2616,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 <!-- ══════ PANTALLA DE BIENVENIDA ══════ -->
-<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div id="bienvenida-version" data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.77</div>
+<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div id="bienvenida-version" data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.78</div>
   <div class="bienvenida-contenido">
     <div class="bienvenida-logo-wrap">
       <img id="logo-bienvenida" alt="MonoControl" src="logo.jpg" width="300" height="300">
@@ -2676,8 +2686,6 @@ function fijarBienvenidaCelu() {
     var arriba = Math.max(24, Math.round((alto - cont.offsetHeight) / 2));
     splash.style.alignItems = 'flex-start';
     cont.style.margin = arriba + 'px auto 24px';
-    var ver = document.getElementById('bienvenida-version');
-    if (ver) { ver.style.bottom = 'auto'; ver.style.top = (alto - 34) + 'px'; }
   } catch (e) {}
 }
 </script>
@@ -4224,7 +4232,7 @@ function fijarBienvenidaCelu() {
 </div>
 
 
-<script src="app-9fc69524a7.js"></script>
+<script src="app-06359e5dc0.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const habiaVersion = !!navigator.serviceWorker.controller;
