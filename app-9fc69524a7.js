@@ -8642,6 +8642,7 @@ aplicarIdioma();
     return Promise.race([Promise.allSettled(esperas), new Promise(r => setTimeout(r, navigator.standalone ? 1300 : 700))]);
   };
   requestAnimationFrame(() => requestAnimationFrame(() => recursos().then(() => requestAnimationFrame(() => {
+    fijarBienvenidaCelu();   /* con la letra y los textos definitivos, todavía invisible */
     raiz.classList.remove('arrancando');
     /* el último que se ve (en el celu los números de abajo van ocultos y nunca avisaban: se esperaba 1,6 s de más) */
     const ultimo = [...splash.querySelectorAll('.bienvenida-contenido > *')].reverse().find(el => getComputedStyle(el).display !== 'none');

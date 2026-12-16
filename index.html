@@ -2606,7 +2606,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 <!-- ══════ PANTALLA DE BIENVENIDA ══════ -->
-<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.76</div>
+<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div id="bienvenida-version" data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.77</div>
   <div class="bienvenida-contenido">
     <div class="bienvenida-logo-wrap">
       <img id="logo-bienvenida" alt="MonoControl" src="logo.jpg" width="300" height="300">
@@ -2660,7 +2660,26 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
       document.getElementById('bienvenida-kpis').hidden = true;
     }
   } catch (e) {}
+  fijarBienvenidaCelu();
 })();
+/* En el celular la bienvenida se ubica según el alto de la PANTALLA (que no cambia), no el de la ventana:
+   el iPhone, al abrir una app del inicio, arranca con la ventana más corta y después la estira. Centrada en
+   la ventana, la bienvenida se veía cortada abajo y después se corría al agrandarse. Así queda siempre en el
+   mismo lugar y el estirón solo destapa más fondo. */
+function fijarBienvenidaCelu() {
+  try {
+    /* solo el iPhone con la app en el inicio (en Safari o en Android la ventana no se estira así) */
+    if (!navigator.standalone || !window.matchMedia || !matchMedia('(max-width: 760px)').matches || !screen.height) return;
+    var splash = document.getElementById('pantalla-bienvenida'), cont = splash && splash.querySelector('.bienvenida-contenido');
+    if (!cont) return;
+    var alto = Math.max(screen.height, window.innerHeight);
+    var arriba = Math.max(24, Math.round((alto - cont.offsetHeight) / 2));
+    splash.style.alignItems = 'flex-start';
+    cont.style.margin = arriba + 'px auto 24px';
+    var ver = document.getElementById('bienvenida-version');
+    if (ver) { ver.style.bottom = 'auto'; ver.style.top = (alto - 34) + 'px'; }
+  } catch (e) {}
+}
 </script>
 
 <!-- ══════ HEADER ══════ -->
@@ -4205,7 +4224,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 
-<script src="app-153391df00.js"></script>
+<script src="app-9fc69524a7.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const habiaVersion = !!navigator.serviceWorker.controller;
