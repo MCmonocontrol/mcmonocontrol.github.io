@@ -8616,13 +8616,23 @@ aplicarIdioma();
     if (despierta) return; despierta = true; raiz.classList.remove('atras-dormido');
     requestAnimationFrame(() => { try { moverIndicadorFiltro(false); posicionarIndicadorTabs(false); } catch (e) {} });   /* lo que no se midió mientras dormía */
   };
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  /* La entrada espera también a las letras de la app y al logo (hasta 0,7 s como mucho). Si arrancaba antes,
+     los textos aparecían con la letra del sistema y a mitad de la entrada cambiaban a la de la app:
+     saltaban de tamaño y la apertura "pestañeaba" (se notaba sobre todo en el celular). */
+  const recursos = () => {
+    const esperas = [];
+    try { if (document.fonts?.load) esperas.push(document.fonts.load('700 1em Outfit'), document.fonts.load('400 1em Inter'), document.fonts.load('600 1em Inter')); } catch (e) {}
+    const logo = document.getElementById('logo-bienvenida');
+    if (logo?.decode) esperas.push(logo.decode());
+    return Promise.race([Promise.allSettled(esperas), new Promise(r => setTimeout(r, 700))]);
+  };
+  requestAnimationFrame(() => requestAnimationFrame(() => recursos().then(() => requestAnimationFrame(() => {
     raiz.classList.remove('arrancando');
     /* el último que se ve (en el celu los números de abajo van ocultos y nunca avisaban: se esperaba 1,6 s de más) */
     const ultimo = [...splash.querySelectorAll('.bienvenida-contenido > *')].reverse().find(el => getComputedStyle(el).display !== 'none');
     if (ultimo) ultimo.addEventListener('animationend', () => setTimeout(despertar, 60), { once: true });
     setTimeout(despertar, 1600);   /* por si la animación no avisa (ventana oculta, etc.) */
-  }));
+  }))));
 })();
 
 /* Al volver a mostrar la ventana escondida (programa que quedó junto al reloj): la pantalla entra con un
