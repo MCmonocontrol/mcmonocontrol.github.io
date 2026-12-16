@@ -8624,7 +8624,22 @@ aplicarIdioma();
     try { if (document.fonts?.load) esperas.push(document.fonts.load('700 1em Outfit'), document.fonts.load('400 1em Inter'), document.fonts.load('600 1em Inter')); } catch (e) {}
     const logo = document.getElementById('logo-bienvenida');
     if (logo?.decode) esperas.push(logo.decode());
-    return Promise.race([Promise.allSettled(esperas), new Promise(r => setTimeout(r, 700))]);
+    /* iPhone con la app en el inicio: al abrir, la pantalla arranca más corta y después se estira a pantalla
+       completa. La entrada espera a que termine de estirarse, así aparece directo en su lugar (sin verse cortada). */
+    /* (el alto final se recuerda de la vez anterior: si en ese iPhone nunca llega al alto de la pantalla, no se
+       espera de más en cada apertura) */
+    let altoFinal = 0;
+    try { altoFinal = Number(localStorage.getItem('monocontrol_alto_app')) || 0; } catch (e) {}
+    const meta = Math.min(altoFinal || screen.height, screen.height) - 4;
+    if (navigator.standalone && screen.height && innerHeight < meta) {
+      esperas.push(new Promise((r) => {
+        const ver = () => { if (innerHeight >= meta) { removeEventListener('resize', ver); r(); } };
+        addEventListener('resize', ver);
+        setTimeout(() => { removeEventListener('resize', ver); r(); }, 1200);
+      }));
+    }
+    if (navigator.standalone) setTimeout(() => { try { localStorage.setItem('monocontrol_alto_app', String(innerHeight)); } catch (e) {} }, 2500);
+    return Promise.race([Promise.allSettled(esperas), new Promise(r => setTimeout(r, navigator.standalone ? 1300 : 700))]);
   };
   requestAnimationFrame(() => requestAnimationFrame(() => recursos().then(() => requestAnimationFrame(() => {
     raiz.classList.remove('arrancando');

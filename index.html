@@ -5,6 +5,9 @@
 <!-- Apertura fluida: la bienvenida espera quieta hasta que la app terminó de arrancar (ver "APERTURA FLUIDA" al final
      del script). Red de seguridad: si algo falla al arrancar, igual se muestra todo a los 4 s. -->
 <script>setTimeout(function () { document.documentElement.classList.remove('arrancando', 'atras-dormido'); }, 4000);</script>
+<!-- Fondo oscuro desde el primer instante y en toda la ventana: el iPhone, al abrir una app del inicio, primero
+     la muestra más corta y después la estira; así esa parte de abajo nunca se ve de otro color. -->
+<style>html { background: #05070f; }</style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -2603,7 +2606,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 <!-- ══════ PANTALLA DE BIENVENIDA ══════ -->
-<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.75</div>
+<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.76</div>
   <div class="bienvenida-contenido">
     <div class="bienvenida-logo-wrap">
       <img id="logo-bienvenida" alt="MonoControl" src="logo.jpg" width="300" height="300">
@@ -4202,7 +4205,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 
-<script src="app-06359e5dc0.js"></script>
+<script src="app-153391df00.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const habiaVersion = !!navigator.serviceWorker.controller;
