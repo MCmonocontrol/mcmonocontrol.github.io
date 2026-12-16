@@ -1,6 +1,6 @@
 // MC Monocontrol: guarda la app en el celular para que abra al instante y sin internet. Lo genera preparar-web.js.
-const CACHE = "monocontrol-1.0.72-e32cd018e2";
-const ARCHIVOS = ["./","app-795be322cd.js","logo.jpg","iconos.woff2","gf-1.woff2","gf-2.woff2","gf-3.woff2","gf-4.woff2","gf-5.woff2","gf-6.woff2","gf-7.woff2","gf-8.woff2","gf-9.woff2","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest"];
+const CACHE = "monocontrol-1.0.73-ebb7c92fc8";
+const ARCHIVOS = ["./","app-06359e5dc0.js","logo.jpg","iconos.woff2","gf-1.woff2","gf-2.woff2","gf-3.woff2","gf-4.woff2","gf-5.woff2","gf-6.woff2","gf-7.woff2","gf-8.woff2","gf-9.woff2","apple-touch-icon.png","icon-192.png","icon-512.png","icon-maskable-512.png","manifest.webmanifest"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });

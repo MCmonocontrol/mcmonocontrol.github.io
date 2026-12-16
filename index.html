@@ -647,29 +647,12 @@ header::after {   /* filete de luz inferior */
 /* Mientras la app arranca, la bienvenida espera quieta (invisible) y lo de atrás no se arma ni se dibuja.
    Antes la animación empezaba y enseguida el armado de toda la app congelaba la pantalla ~0,5 s: cuando
    volvía, el título ya estaba casi entero y la app "aparecía de golpe". */
-/* (en el celular, sin desenfoque: el desenfoque animado es pesado para un teléfono) */
-@keyframes bienvenidaInCelu {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: none; }
-}
 html.arrancando .bienvenida-contenido > * { animation-play-state: paused; }
-/* En el celular la bienvenida entra despacio y suave apenas se dibuja la página, sin esperar al código
-   (esperando, el teléfono quedaba en negro 1–3 s y después aparecía todo de golpe). Es solo opacidad y
-   posición: el teléfono la anima aparte aunque esté ocupado armando la app, así no se traba.
-   El iPhone, al volver a abrir una app del inicio, muestra primero una foto de cómo quedó: por eso al salir
-   se tapa todo con el fondo de la bienvenida (ver TAPA AL SALIR) y la apertura es siempre fondo → entrada.
-   Los números de abajo esperan a estar calculados y entran últimos. */
-@media (max-width: 760px) {
-  .bienvenida-contenido > * { animation: bienvenidaInCelu .9s cubic-bezier(.22, 1, .36, 1) backwards; }
-  .bienvenida-contenido > :nth-child(1) { animation-delay: .05s; }
-  .bienvenida-contenido > :nth-child(2) { animation-delay: .17s; }
-  .bienvenida-contenido > :nth-child(3) { animation-delay: .25s; }
-  .bienvenida-contenido > :nth-child(4) { animation-delay: .33s; }
-  .bienvenida-contenido > :nth-child(5) { animation-delay: .42s; }
-  .bienvenida-contenido > :nth-child(6) { animation-delay: .5s; }
-  html.arrancando .bienvenida-contenido > * { animation-play-state: running; }
-  html.arrancando .bienvenida-contenido > .bienvenida-kpis { animation-play-state: paused; }
-}
+/* En el celular la bienvenida es la misma de la PC (Matias pidió que abra "como en la PC"): misma animación,
+   mismos tiempos, y espera quieta sobre el fondo hasta que la app está lista.
+   El iPhone, al volver a abrir una app del inicio, muestra primero una foto de cómo quedó: al salir se tapa
+   todo con el fondo de la bienvenida (TAPA AL SALIR) y, si estuvo un rato afuera, al volver entra de nuevo
+   la bienvenida, como al abrir el programa en la PC. */
 /* TAPA AL SALIR (solo celular): mismo fondo que la bienvenida */
 #tapa-salida {
   display: none; position: fixed; inset: 0; z-index: 5000; pointer-events: none;
@@ -4219,7 +4202,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 
-<script src="app-795be322cd.js"></script>
+<script src="app-06359e5dc0.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });

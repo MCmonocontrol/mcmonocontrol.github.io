@@ -8645,10 +8645,21 @@ aplicarIdioma();
   const tapa = document.createElement('div');
   tapa.id = 'tapa-salida'; tapa.setAttribute('aria-hidden', 'true');
   document.body.appendChild(tapa);
-  let timer = 0;
-  const poner = () => { clearTimeout(timer); tapa.classList.remove('saliendo'); tapa.classList.add('on'); };
+  let timer = 0, salio = 0;
+  const poner = () => { clearTimeout(timer); if (!salio) salio = Date.now(); tapa.classList.remove('saliendo'); tapa.classList.add('on'); };
   const sacar = () => {
     if (!tapa.classList.contains('on')) return;
+    const afuera = salio ? Date.now() - salio : 0; salio = 0;
+    const splash = document.getElementById('pantalla-bienvenida');
+    /* Volvió después de un rato (3 min o más): se abre como el programa en la PC, con la bienvenida entrando.
+       Al tocar Ingresar sigue donde estaba. La bienvenida tiene el mismo fondo que la tapa: no se nota el cambio. */
+    if (afuera >= 3 * 60 * 1000 && splash && splash.style.display === 'none' && !_menosMovimiento()) {
+      try { renderBienvenidaKPIs(); } catch (e) {}
+      splash.classList.remove('oculta');
+      splash.style.display = '';   /* al volver a mostrarse, su animación de entrada arranca de nuevo */
+      requestAnimationFrame(() => { tapa.classList.remove('on', 'saliendo'); });
+      return;
+    }
     requestAnimationFrame(() => requestAnimationFrame(() => {
       tapa.classList.add('saliendo'); tapa.classList.remove('on');
       timer = setTimeout(() => tapa.classList.remove('saliendo'), 500);
