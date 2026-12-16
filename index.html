@@ -909,6 +909,7 @@ details.faltantes-det .faltantes-num { margin-left: 6px; }
 .toast-show { opacity: 1; transform: none; }
 .toast-success { --tone: var(--success); color: var(--success-text); border-color: color-mix(in srgb, var(--success) 40%, transparent); }
 .toast-danger  { --tone: var(--danger);  color: var(--danger-text);  border-color: color-mix(in srgb, var(--danger) 42%, transparent); }
+.bienvenida-kpis[hidden] { display: none !important; }
 .toast-info    { --tone: var(--accent-text); color: var(--text-primary); border-color: var(--border); }
 
 /* ── KPI GRID ──
@@ -4893,9 +4894,41 @@ function renderStatsInicio() {
 }
 
 /* ── KPIs EJECUTIVOS DE LA PANTALLA DE BIENVENIDA ── */
+/* La bienvenida según quién abre: el cliente (su seguimiento), alguien con el link sin vincular, o el contador. */
+function renderBienvenidaSegunQuien() {
+  const $ = (id) => document.getElementById(id);
+  const eyebrow = document.querySelector('.bienvenida-eyebrow'), titulo = document.querySelector('.bienvenida-titulo'), bajada = document.querySelector('.bienvenida-bajada'), boton = document.querySelector('.btn-bienvenida'), kpis = $('bienvenida-kpis');
+  if (!eyebrow || !titulo || !bajada || !boton || !kpis) return false;
+  const kpi = (i, ic, valor, label) => { const k = kpis.children[i]; if (!k) return; k.querySelector('i').className = 'ti ' + ic; k.querySelector('.bienvenida-kpi-valor').textContent = valor; k.querySelector('.bienvenida-kpi-label').textContent = label; };
+  if (modoCliente && clientes[0]) {
+    const c = clientes[0], est = compVista?.datos?.estudio || 'Tu contador';
+    const nombre = String(c.ficha?.razonSocial || '').trim().split(/\s+/)[0] || '';
+    const D = datosDirectorio(c);
+    const pend = (c.vencimientos || []).filter(v => !v.pagada && v.vencimiento && diasHasta(v.vencimiento) !== null && diasHasta(v.vencimiento) < 0).length;
+    eyebrow.textContent = 'TU SEGUIMIENTO DE MONOTRIBUTO';
+    titulo.textContent = nombre ? `Hola, ${nombre}` : 'Hola';
+    bajada.textContent = `${est} lleva el control de tu Monotributo: tu categoría, lo que facturás, tus vencimientos y tus pagos, al día y en un solo lugar.`;
+    setHTML(boton, '<i class="ti ti-arrow-right"></i> Ver mi seguimiento');
+    kpis.hidden = false;
+    kpi(0, 'ti-tag', c.parametros?.categoria || '—', 'Tu categoría');
+    kpi(1, 'ti-gauge', D.pct + '%', 'Del tope usado');
+    kpi(2, pend ? 'ti-alert-circle' : 'ti-shield-check', pend ? String(pend) : 'Al día', pend ? (pend === 1 ? 'Vencida' : 'Vencidas') : 'Tus pagos');
+    return true;
+  }
+  if (!window.monoSync && !syncEstado.ultima) {   /* la página abierta por alguien con el link, todavía sin vincular */
+    eyebrow.textContent = 'SEGUIMIENTO DE MONOTRIBUTO';
+    titulo.textContent = 'MC Monocontrol';
+    bajada.textContent = 'Tu Monotributo en orden, de la mano de tu contador: categoría, facturación, vencimientos y pagos. Si te pasaron un código de vinculación, ingresá y tocá "Vincular".';
+    kpis.hidden = true;
+    return true;
+  }
+  kpis.hidden = false;
+  return false;
+}
 function renderBienvenidaKPIs() {
   const elC=document.getElementById('bkpi-clientes');
   if(!elC) return;
+  if (renderBienvenidaSegunQuien()) return;
   const total=clientes.length;
   const enMora=clientes.filter(c=>resumenDe(c).mora).length;
   const alertas=separarAvisos(getNotificaciones()).visibles.length;
@@ -11668,7 +11701,13 @@ let compEstado = (() => { try { const v = JSON.parse(localStorage.getItem(COMP_E
 function compGuardarEstado() { try { localStorage.setItem(COMP_ESTADO_KEY, JSON.stringify(compEstado)); } catch (e) {} }
 const _compCreds = new Map();
 async function compDerivar(codigo) { if (!_compCreds.has(codigo)) _compCreds.set(codigo, await syncDerivar(codigo, 'mcshare1:')); return _compCreds.get(codigo); }
-function compNombreEstudio() { try { return remitenteDeFirma(leerConfigNotif().firma); } catch (e) { return ''; } }
+function compNombreEstudio() { try { const cfg = leerConfigNotif(); return String(cfg.nombreParaClientes || '').trim().slice(0, 60) || remitenteDeFirma(cfg.firma); } catch (e) { return ''; } }
+function compGuardarNombre(v) {
+  const cfg = leerConfigNotif(); cfg.nombreParaClientes = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60); escribirConfigNotif(cfg);
+  compProgramar(800);
+  renderModalCompartir();
+  mostrarToast('Listo: así te ven tus clientes.', 'success');
+}
 /* WhatsApp del estudio para el botón "Consultar" del cliente (se configura en la ventana de compartir) */
 function compWhatsApp() { try { return String(leerConfigNotif().whatsapp || '').trim(); } catch (e) { return ''; } }
 function compGuardarWhatsApp(v) {
@@ -11785,7 +11824,9 @@ function renderModalCompartir() {
       <div class="sync-peligro"><span></span><button type="button" class="btn-link peligro" onclick="compCortar()">Cortarle el acceso</button></div>`;
   }
   h += `<div class="comp-ajuste">
-      <label for="comp-whatsapp">Tu WhatsApp para que te consulten (lo ven todos tus clientes compartidos)</label>
+      <label for="comp-nombre">Tu nombre para los clientes (aparece en su app: "Lo lleva …")</label>
+      <input type="text" id="comp-nombre" class="form-control" placeholder="${esc(remitenteDeFirma(leerConfigNotif().firma) || 'Ej: Contador Juan Pérez')}" value="${esc(String(leerConfigNotif().nombreParaClientes || ''))}" maxlength="60" onchange="compGuardarNombre(this.value)">
+      <label for="comp-whatsapp" style="margin-top:12px">Tu WhatsApp para que te consulten (lo ven todos tus clientes compartidos)</label>
       <input type="tel" id="comp-whatsapp" class="form-control" placeholder="Ej: 221 123-4567" value="${esc(compWhatsApp())}" maxlength="25" onchange="compGuardarWhatsApp(this.value)">
     </div>`;
   setHTML(cuerpo, h);
