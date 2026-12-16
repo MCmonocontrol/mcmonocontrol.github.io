@@ -7036,13 +7036,15 @@ function ingresarSistema() {
     document.documentElement.classList.remove('arrancando', 'atras-dormido');
     requestAnimationFrame(() => { try { moverIndicadorFiltro(false); posicionarIndicadorTabs(false); } catch (e) {} });
   } else document.documentElement.classList.remove('arrancando');
-  splash.classList.add('oculta');
-  setTimeout(() => { splash.style.display = 'none'; }, 400);
-  /* al entrar, la cartera aparece en cascada y los números del resumen cuentan hasta su valor */
-  if (document.getElementById('vista-inicio')?.classList.contains('activa')) setTimeout(() => {
+  /* al entrar, la cartera aparece en cascada y los números del resumen cuentan hasta su valor. Arranca en el
+     mismo instante, todavía tapado por la bienvenida: antes arrancaba 0,18 s después, con el directorio ya a la
+     vista, y las filas y los números desaparecían y volvían a aparecer (un pestañeo al entrar). */
+  if (document.getElementById('vista-inicio')?.classList.contains('activa')) {
     animarFilasDirectorio();
     const st = document.getElementById('stats-inicio'); if (st && !_menosMovimiento()) { st.querySelectorAll('.stat-valor').forEach(el => { delete el.dataset.contado; }); contarNumeros(st); st.classList.remove('entra'); void st.offsetWidth; st.classList.add('entra'); }
-  }, 180);
+  }
+  splash.classList.add('oculta');
+  setTimeout(() => { splash.style.display = 'none'; }, 400);
 }
 
 

@@ -547,6 +547,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: non
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: rgba(140,162,255,.22); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box; }
 ::-webkit-scrollbar-thumb:hover { background: rgba(140,162,255,.4); background-clip: padding-box; border: 2px solid transparent; }
+/* Sin la barra del costado de la página (Matias la pidió sacar): se sigue bajando con la rueda, el panel táctil
+   o el teclado. Además, al aparecer al entrar al directorio angostaba todo y la pantalla se corría. */
+html { scrollbar-width: none; }
+html::-webkit-scrollbar, body::-webkit-scrollbar { display: none; width: 0; }
 
 /* ── PUNTO DE ESTADO (pulsing dot) ──
    .dot = verde que late lento · .dot-danger = rojo que late más rápido ·
@@ -2616,7 +2620,7 @@ header { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: bl
 </div>
 
 <!-- ══════ PANTALLA DE BIENVENIDA ══════ -->
-<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div id="bienvenida-version" data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.78</div>
+<div id="pantalla-bienvenida" class="pantalla-bienvenida"><div id="bienvenida-version" data-no-traducir style="position:absolute;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));text-align:center;font-size:11px;color:rgba(255,255,255,.28);pointer-events:none">versión 1.0.79</div>
   <div class="bienvenida-contenido">
     <div class="bienvenida-logo-wrap">
       <img id="logo-bienvenida" alt="MonoControl" src="logo.jpg" width="300" height="300">
@@ -4232,7 +4236,7 @@ function fijarBienvenidaCelu() {
 </div>
 
 
-<script src="app-06359e5dc0.js"></script>
+<script src="app-af91410301.js"></script>
 <script>
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   const habiaVersion = !!navigator.serviceWorker.controller;
