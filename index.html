@@ -5885,7 +5885,7 @@ function confirmarPausarCliente(e) {
   return false;
 }
 function bloqueadoPorPausa(accion) {
-  if (modoCliente) { mostrarToast('Esto es solo para ver: los cambios los carga tu contador.', 'info'); return true; }
+  if (modoCliente) { mostrarToast(`Esto es solo para ver: los cambios los carga ${compVista?.datos?.estudio || 'tu contador'}.`, 'info'); return true; }
   const c=getCliente(clienteActualId);
   if(c && c.pausado?.activo){
     mostrarToast(`Este cliente está pausado por falta de pago. Reanudalo para poder ${accion||'modificar sus datos'}.`, 'danger');
@@ -6103,7 +6103,7 @@ function renderAlertas(c, kpis) {
   if (modoCliente) {   /* el cliente ve el estado, no el diagnóstico: las recomendaciones se las da su contador */
     if (kpis.impagosCount > 0) bloques.push(`<div class="alert alert-danger"><i class="ti ti-alert-triangle"></i><div><strong>${kpis.impagosCount} obligación(es) vencida(s) o pendiente(s)</strong>, por un total de ${$m(kpis.deuda)}. El detalle está en la pestaña "Deudas".</div></div>`);
     const D = datosDirectorio(c);
-    if (D.pct >= 85) bloques.push(`<div class="alert alert-warning"><i class="ti ti-gauge"></i><div><strong>Tu facturación está al ${D.pct}% del tope de la categoría ${esc(c.parametros.categoria)}.</strong> Tu contador lo está siguiendo de cerca.</div></div>`);
+    if (D.pct >= 85) bloques.push(`<div class="alert alert-warning"><i class="ti ti-gauge"></i><div><strong>Tu facturación está al ${D.pct}% del tope de la categoría ${esc(c.parametros.categoria)}.</strong> ${compVista?.datos?.estudio ? esc(compVista.datos.estudio) + ' lo está' : 'Tu contador lo está'} siguiendo de cerca.</div></div>`);
     const d = diasHasta(c.parametros.proximaRecategorizacion);
     if (d !== null && d >= 0 && d <= 30) bloques.push(`<div class="alert alert-warning"><i class="ti ti-calendar-due"></i><div><strong>Recategorización el ${fFecha(c.parametros.proximaRecategorizacion)}</strong>: la prepara ${compVista?.datos?.estudio ? esc(compVista.datos.estudio) : 'tu contador'}.</div></div>`);
     if (!bloques.length) bloques.push(`<div class="alert alert-success"><i class="ti ti-circle-check"></i><div><strong>Todo en orden:</strong> sin deudas pendientes y dentro de los topes de tu categoría.</div></div>`);
@@ -11801,7 +11801,7 @@ function renderModalCompartir() {
   const nombre = esc(c.ficha?.razonSocial || 'este cliente');
   let h;
   if (!c.compartir?.codigo) {
-    h = `<p class="sync-texto"><strong>${nombre}</strong> puede ver en su celular su propio seguimiento: el semáforo del tope, la categoría, deudas, vencimientos, cuotas y el Asesor.</p>
+    h = `<p class="sync-texto"><strong>${nombre}</strong> puede ver en su celular su propio seguimiento: la categoría, el semáforo del tope, deudas, vencimientos y cuotas. El Asesor, la recategorización y las recomendaciones quedan para vos.</p>
       <ul class="sync-lista">
         <li><i class="ti ti-eye"></i><span><strong>Solo puede mirar.</strong> Los cambios los seguís cargando vos y le llegan solos.</span></li>
         <li><i class="ti ti-lock"></i><span>Ve <strong>solo su ficha</strong>, cifrada con un código propio. No ve a otros clientes, tus notas internas ni la clave fiscal.</span></li>
@@ -11906,7 +11906,7 @@ function compRefrescar() {
       if (!r.ok) { compVista.error = r.error || 'No se pudo actualizar.'; return; }
       compVista.error = '';
       if (r.igual) { compVista.ultima = Date.now(); return; }
-      if (!r.datos) { await _compSalir('Tu contador dejó de compartir este seguimiento.'); return; }
+      if (!r.datos) { await _compSalir(`${compVista?.datos?.estudio || 'Tu contador'} dejó de compartir este seguimiento.`); return; }
       const p = await syncDescifrar(r.datos, cred.clave);
       if (!p || !p.cliente) throw new Error('datos');
       compVista = { rev: r.rev, datos: { estudio: p.estudio || '', whatsapp: p.whatsapp || '', cliente: p.cliente, fecha: p.fecha || '' }, ultima: Date.now(), error: '' };
