@@ -4487,7 +4487,10 @@ async function hacerCopiaAuto() {
   _copiaAutoEnCurso = true;
   const hoy = fechaHoyISO();
   try {
-    const json = JSON.stringify({ app:'MC Monocontrol', version:1, exportadoEl:new Date().toISOString(), automatica:true, clientes });
+    const cfg = (() => { try { return leerConfigNotif(); } catch (e) { return {}; } })();
+    /* también van tu nombre y tu WhatsApp para los clientes: si el almacenamiento se pierde, se recuperan */
+    const ajustes = { nombreParaClientes: String(cfg.nombreParaClientes || ''), whatsapp: String(cfg.whatsapp || '') };
+    const json = JSON.stringify({ app:'MC Monocontrol', version:1, exportadoEl:new Date().toISOString(), automatica:true, ajustes, clientes });
     const r = await window.monoApp.copiaAuto(json, hoy);
     const info = r?.ok ? { fecha: hoy, hora: new Date().toTimeString().slice(0, 5), carpeta: r.carpeta, nube: !!r.nube, clientes: reales }
                        : { ...(leerCopiaAuto() || {}), error: r?.error || 'error desconocido', errorFecha: hoy };
@@ -11737,7 +11740,7 @@ async function compDerivar(codigo) { if (!_compCreds.has(codigo)) _compCreds.set
 function compNombreEstudio() { try { const cfg = leerConfigNotif(); return String(cfg.nombreParaClientes || '').trim().slice(0, 60) || remitenteDeFirma(cfg.firma); } catch (e) { return ''; } }
 function compGuardarNombre(v) {
   const cfg = leerConfigNotif(); cfg.nombreParaClientes = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60); escribirConfigNotif(cfg);
-  compProgramar(800);
+  compProgramar(800); programarCopiaAuto?.(3000);
   renderModalCompartir();
   mostrarToast('Listo: así te ven tus clientes.', 'success');
 }
@@ -11747,6 +11750,7 @@ function compGuardarWhatsApp(v) {
   const limpio = String(v || '').replace(/[^\d +()-]/g, '').trim().slice(0, 25);
   const cfg = leerConfigNotif(); cfg.whatsapp = limpio; escribirConfigNotif(cfg);
   compProgramar(800);   /* les llega a todos los clientes compartidos */
+  programarCopiaAuto?.(3000);
   mostrarToast(limpio ? 'Listo: tus clientes van a poder consultarte por WhatsApp.' : 'Se quitó el WhatsApp de consultas.', 'success');
 }
 
@@ -11840,7 +11844,7 @@ function renderModalCompartir() {
         <li><i class="ti ti-plug-connected-x"></i><span>Le podés <strong>cortar el acceso</strong> cuando quieras.</span></li>
       </ul>
       <div class="sync-acciones"><button type="button" class="btn btn-primary" id="btn-comp-generar" onclick="compGenerar()"><i class="ti ti-share"></i> Generar su link</button></div>
-      <p class="sync-nota"><i class="ti ti-device-mobile-message"></i> O que te lo pida él: abre ${esc(APP_WEB_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''))}, pone su CUIT y toca <strong>Pedir acceso</strong>. Te aparece acá en la PC para permitirlo o rechazarlo.</p>`;
+      <p class="sync-nota"><i class="ti ti-device-mobile-message"></i><span>O que te lo pida él: abre ${esc(APP_WEB_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''))}, pone su CUIT y toca <strong>Pedir acceso</strong>. Te aparece acá en la PC para permitirlo o rechazarlo.</span></p>`;
   } else {
     const e = compEstado[c.id] || {};
     const est = e.error ? `<div class="comp-estado mal"><i class="ti ti-cloud-off"></i> ${esc(e.error)} Se reintenta solo.</div>`
@@ -12236,6 +12240,21 @@ async function recuperarDeCopiaAuto() {
     sembrarClienteEjemplo(); generarCuotasAutomaticas(); renderBienvenidaKPIs(); mostrarInicio();
   }
 }
+/* Tu nombre y tu WhatsApp para los clientes: si faltan acá pero están en la copia automática, se recuperan. */
+async function recuperarAjustesDeCopia() {
+  try {
+    const cfg = leerConfigNotif();
+    if (cfg.nombreParaClientes && cfg.whatsapp) return;
+    const r = await window.monoApp.ultimaCopia();
+    const a = r?.ok && r.json ? JSON.parse(String(r.json).replace(/^﻿/, '')).ajustes : null;
+    if (!a) return;
+    let cambio = false;
+    if (!cfg.nombreParaClientes && a.nombreParaClientes) { cfg.nombreParaClientes = String(a.nombreParaClientes).slice(0, 60); cambio = true; }
+    if (!cfg.whatsapp && a.whatsapp) { cfg.whatsapp = String(a.whatsapp).replace(/[^\d +()-]/g, '').slice(0, 25); cambio = true; }
+    if (cambio) { escribirConfigNotif(cfg); compProgramar(2000); }
+  } catch (e) { console.error('Recuperar ajustes de la copia:', e); }
+}
+if (!modoCliente && window.monoApp?.ultimaCopia) setTimeout(recuperarAjustesDeCopia, 0);
 if (!modoCliente) {   /* en el celular de un cliente no se siembra, no se completa nada ni se hacen copias */
   if (_almacenVacio) setTimeout(recuperarDeCopiaAuto, 0); else sembrarClienteEjemplo();
   generarCuotasAutomaticas();
