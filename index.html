@@ -11459,11 +11459,12 @@ function syncRefrescarVista() {
 }
 
 /* Una vuelta de sincronización: baja lo nuevo, lo junta y sube lo propio. */
-function sincronizar() {
+function sincronizar(deFondo) {
   if (!syncCred) return Promise.resolve();
   if (_syncEnCurso) { _syncOtraVez = true; return _syncEnCurso; }
   clearTimeout(_syncTimer); _syncTimer = null;
-  syncPintarEstado('sincronizando');
+  if (deFondo !== true) syncPintarEstado('sincronizando');   /* la revisión periódica no hace girar el ícono */
+  _syncUltimaVuelta = Date.now();
   _syncEnCurso = (async () => {
     const cred = syncCred;
     try {
@@ -11513,7 +11514,8 @@ function sincronizar() {
   })();
   return _syncEnCurso;
 }
-function syncProgramar(ms = 4000) {
+let _syncUltimaVuelta = 0;
+function syncProgramar(ms = 1500) {
   if (!syncCred) return;
   clearTimeout(_syncTimer);
   _syncTimer = setTimeout(sincronizar, ms);
@@ -11648,11 +11650,14 @@ async function syncVincular(codigoDado) {
   if (err) err.hidden = true;
   if (b) { b.disabled = true; setHTML(b, '<i class="ti ti-loader-2 gira"></i> Vinculando…'); }
   try {
+    /* con 20 letras puede ser la sincronización propia: se consulta a la vez que lo compartido (cada pedido a
+       Google tarda más de un segundo; en fila eran el doble) */
+    const propia = codigo.length === 20 ? (async () => { const cred = await syncDerivar(codigo); return { cred, r: await syncLlamar({ accion: 'syncLeer', id: cred.id, desde: -1 }) }; })() : null;
+    propia?.catch(() => {});
     /* ¿es el código que el contador le pasó a un cliente? entonces este celular queda en modo cliente */
     if (await compVincularCodigo(codigo)) return;
-    if (codigo.length === 8) throw new Error('Ese código no tiene ningún seguimiento compartido. Revisalo o pedile uno nuevo a tu contador.');
-    const cred = await syncDerivar(codigo);
-    const r = await syncLlamar({ accion: 'syncLeer', id: cred.id, desde: -1 });
+    if (!propia) throw new Error('Ese código no tiene ningún seguimiento compartido. Revisalo o pedile uno nuevo a tu contador.');
+    const { cred, r } = await propia;
     if (!r.ok) throw new Error(r.error);
     if (!r.datos) throw new Error('No hay datos para ese código. Revisalo y probá de nuevo.');
     let remoto;
@@ -11704,7 +11709,13 @@ async function syncIniciar() {
   if (!syncCred) { syncPintarEstado(); return; }
   syncPintarEstado();
   sincronizar();
-  setInterval(() => { if (document.visibilityState === 'visible' || window.monoSync) sincronizar(); }, 120000);
+  /* con la app a la vista se revisa seguido (cada consulta sin cambios es corta: el servicio solo compara la
+     versión); escondida, cada 2 minutos en la PC y nada en el celular (se pone al día al volver) */
+  setInterval(() => {
+    const visible = document.visibilityState === 'visible';
+    const cada = visible ? (window.monoSync ? 20000 : 12000) : (window.monoSync ? 120000 : 0);
+    if (cada && !_syncEnCurso && !_syncTimer && Date.now() - (_syncUltimaVuelta || 0) >= cada) sincronizar(true);
+  }, 4000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncProgramar(300); });
   window.addEventListener('online', () => syncProgramar(500));
   window.addEventListener('pagehide', () => { if (syncEstado.sucio) sincronizar(); });
@@ -11963,7 +11974,7 @@ function compIniciar() {
   compPintarBarra();
   compRefrescar();
   /* se pone al día al abrir, al volver a la app, al recuperar internet y cada 10 minutos con la app a la vista */
-  setInterval(() => { if (document.visibilityState === 'visible') compRefrescar(); }, 600000);
+  setInterval(() => { if (document.visibilityState === 'visible') compRefrescar(); }, 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (compVista.ultima || 0) > 60000) compRefrescar(); });
   window.addEventListener('online', () => compRefrescar());
   setInterval(() => { if (!_compRefrescando) compPintarBarra(); }, 60000);
@@ -12041,7 +12052,7 @@ async function accPedir() {
 function accCancelar() { accBorrarPedido().catch(() => {}).finally(() => { _accMensaje = ''; renderModalSync(); }); }
 function accEsperar() {
   clearInterval(_accTimer);
-  _accTimer = setInterval(() => { if (document.visibilityState === 'visible') accConsultar(); }, 5000);
+  _accTimer = setInterval(() => { if (document.visibilityState === 'visible') accConsultar(); }, 3000);
 }
 let _accConsultando = false;
 async function accConsultar() {
@@ -12139,7 +12150,8 @@ function accIniciar() {
   if (modoCliente) return;
   if (window.monoSync) {   /* PC: revisa los pedidos al abrir, cada minuto y al volver a la ventana */
     setTimeout(accRevisar, 8000);
-    setInterval(accRevisar, 60000);
+    let _accUltima = 0;   /* con la ventana a la vista cada 15 segundos; escondida (junto al reloj), cada minuto */
+    setInterval(() => { const cada = document.visibilityState === 'visible' ? 15000 : 60000; if (Date.now() - _accUltima >= cada) { _accUltima = Date.now(); accRevisar(); } }, 5000);
     window.addEventListener('focus', () => setTimeout(accRevisar, 500));
     return;
   }
