@@ -8635,6 +8635,30 @@ aplicarIdioma();
   }))));
 })();
 
+/* ═══ TAPA AL SALIR (celular) ═══
+   El iPhone (y algunos Android) guardan una foto de la app al salir y la muestran al volver a abrirla, antes de
+   recargarla. Si la foto era la lista de clientes, al abrir se veía esa pantalla y de golpe la bienvenida:
+   un pestañeo. Al salir se tapa todo con el fondo de la bienvenida: la foto es ese fondo y la apertura queda
+   fondo → bienvenida entrando despacio. Si al volver la app sigue viva (no se recargó), la tapa se desvanece. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(max-width: 760px)').matches) return;
+  const tapa = document.createElement('div');
+  tapa.id = 'tapa-salida'; tapa.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(tapa);
+  let timer = 0;
+  const poner = () => { clearTimeout(timer); tapa.classList.remove('saliendo'); tapa.classList.add('on'); };
+  const sacar = () => {
+    if (!tapa.classList.contains('on')) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      tapa.classList.add('saliendo'); tapa.classList.remove('on');
+      timer = setTimeout(() => tapa.classList.remove('saliendo'), 500);
+    }));
+  };
+  document.addEventListener('visibilitychange', () => { document.visibilityState === 'hidden' ? poner() : sacar(); });
+  addEventListener('pagehide', poner);
+  addEventListener('pageshow', sacar);
+})();
+
 /* Al volver a mostrar la ventana escondida (programa que quedó junto al reloj): la pantalla entra con un
    fundido corto en vez de aparecer de golpe. Lo llama main.js antes de mostrar la ventana. Usa una animación
    aparte (no toca clases), así no reinicia las animaciones propias de cada sección. */
